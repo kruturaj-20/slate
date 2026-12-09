@@ -1,0 +1,21 @@
+# Dependencies & build output
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Rust / Tauri build artifacts
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# Local SQLite database & user capture data (Phase 1+)
+*.db
+*.db-shm
+*.db-wal
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.log
+.vscode/*
+!.vscode/extensions.json

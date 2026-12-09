@@ -1,0 +1,516 @@
+@import "tailwindcss";
+
+:root {
+  --slate-glass-bg: rgba(7, 8, 10, 0.84);
+  --slate-tab-bg: rgba(7, 8, 10, 0.88);
+  --slate-card-bg: rgba(7, 8, 10, 0.88);
+  --slate-glass-border: rgba(255, 255, 255, 0.12);
+  --slate-glass-highlight: rgba(255, 255, 255, 0.09);
+  --slate-fg: #f4f4f5;
+  --slate-fg-muted: #a1a1aa;
+  --slate-font-sans: "Segoe UI Variable", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  font-family: var(--slate-font-sans);
+  color-scheme: only dark;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Rich translucent smoked-black glass canopy matching approved mockup */
+.slate-canopy {
+  background: var(--slate-glass-bg);
+  color: var(--slate-fg);
+  border: 1px solid var(--slate-glass-border);
+}
+
+.slate-canopy-top {
+  border-top: none;
+  border-bottom-left-radius: 38px;
+  border-bottom-right-radius: 38px;
+  box-shadow:
+    0 18px 36px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 var(--slate-glass-highlight);
+}
+
+.slate-canopy-bottom {
+  border-bottom: none;
+  border-top-left-radius: 38px;
+  border-top-right-radius: 38px;
+  box-shadow:
+    0 -18px 36px rgba(0, 0, 0, 0.5),
+    inset 0 -1px 0 var(--slate-glass-highlight);
+}
+
+/* Compact vertical Note Card & Settings Card smoked-black surface matching mockup */
+.slate-card {
+  background: var(--slate-card-bg);
+  color: var(--slate-fg);
+  border: 1px solid var(--slate-glass-border);
+  border-radius: 16px;
+  box-shadow:
+    0 24px 52px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 var(--slate-glass-highlight);
+}
+
+/* Seamlessly attached 3-button capture tab (flips cleanly between Top and Bottom Edge) */
+.slate-tab {
+  background: var(--slate-tab-bg);
+  color: var(--slate-fg);
+  border: 1px solid var(--slate-glass-border);
+}
+
+.slate-tab-top {
+  border-top: none;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+}
+
+.slate-tab-bottom {
+  border-bottom: none;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+  box-shadow: 0 -12px 26px rgba(0, 0, 0, 0.45);
+}
+
+/* Whisper-thin smoked-black floating overlay pills & inline markup toolbar */
+.slate-overlay-glass {
+  background: rgba(7, 8, 10, 0.88);
+  color: var(--slate-fg);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.thumb-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .thumb-card {
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+}
+
+@media (hover: hover) {
+  .thumb-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.38);
+  }
+}
+
+.thumb-card-empty {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px dashed rgba(255, 255, 255, 0.09);
+}
+
+.slate-btn:focus-visible,
+.thumb-trigger:focus-visible,
+.slate-input:focus-visible,
+.slate-select:focus-visible {
+  outline: 1.5px solid rgba(255, 255, 255, 0.65);
+  outline-offset: -1.5px;
+}
+
+/* Branded dark <select> with progressive `appearance: base-select` support */
+.slate-select {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #e4e4e7;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 8px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.slate-select option {
+  background-color: #0b0c10;
+  color: #f4f4f5;
+}
+
+@supports (appearance: base-select) {
+  .slate-select,
+  .slate-select::picker(select) {
+    appearance: base-select;
+  }
+
+  .slate-select {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .slate-select::picker(select) {
+    background: rgba(10, 11, 15, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    padding: 4px;
+    color: #f4f4f5;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.62);
+  }
+
+  .slate-select option {
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+  }
+
+  .slate-select option:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+}
+
+.slate-input {
+  user-select: text;
+  -webkit-user-select: text;
+  font-family: inherit;
+}
+
+/* Subtle dark scrollbar for Folders & expanded All Temp grid (Modern Web Guidance) */
+.slate-scroll {
+  --scrollbar-thumb: rgba(255, 255, 255, 0.28);
+  --scrollbar-track: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@supports not (scrollbar-color: auto) {
+  .slate-scroll {
+    scrollbar-width: auto;
+  }
+
+  .slate-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .slate-scroll::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+
+  .slate-scroll::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 9999px;
+  }
+}
+
+/* Horizontal Temp strip scroller with scroll-driven edge fade hints & hidden native bar */
+@property --slate-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --slate-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.slate-strip-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  scroll-padding-inline: 22px;
+  --slate-fade-size: 22px;
+  mask:
+    linear-gradient(black, black) no-clip subtract,
+    linear-gradient(to right, black, transparent) 0 0 / var(--slate-fade-start) 100% no-repeat no-clip,
+    linear-gradient(to right, transparent, black) 100% 0 / var(--slate-fade-end) 100% no-repeat no-clip;
+  animation: slate-reveal-fade-start linear both, slate-hide-fade-end linear both;
+  animation-timeline: scroll(self inline);
+  animation-range: 0 var(--slate-fade-size), calc(100% - var(--slate-fade-size)) 100%;
+}
+
+.slate-strip-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes slate-reveal-fade-start {
+  to {
+    --slate-fade-start: var(--slate-fade-size);
+  }
+}
+
+@keyframes slate-hide-fade-end {
+  from {
+    --slate-fade-end: var(--slate-fade-size);
+  }
+}
+
+@supports not (animation-timeline: scroll()) {
+  .slate-strip-scroll {
+    animation: none;
+    transition: --slate-fade-start 0.16s ease, --slate-fade-end 0.16s ease;
+  }
+
+  .slate-strip-scroll.more-start {
+    --slate-fade-start: var(--slate-fade-size);
+  }
+
+  .slate-strip-scroll.more-end {
+    --slate-fade-end: var(--slate-fade-size);
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.crop-surface {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.crop-handle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 1.5px solid rgba(7, 8, 10, 0.92);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+  touch-action: none;
+  transform: translate(-50%, -50%);
+}
+
+@media (forced-colors: active) {
+  .slate-canopy,
+  .slate-card,
+  .slate-tab,
+  .slate-overlay-glass,
+  .slate-popover {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* Native Popover API action panel with explicit CSS Anchor Positioning & centered fallback */
+.slate-share-anchor {
+  anchor-name: --slate-share-anchor;
+}
+
+.slate-popover {
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(10, 11, 15, 0.96);
+  color: var(--slate-fg);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  min-width: 162px;
+}
+
+@supports (position-area: block-start) {
+  .slate-popover {
+    position-anchor: --slate-share-anchor;
+    inset: auto;
+    margin: 0;
+    margin-block: 6px;
+    position-area: block-start span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+
+@supports not (position-area: block-start) {
+  .slate-popover {
+    position: fixed;
+    inset: auto auto 24px 50%;
+    transform: translateX(-50%);
+    margin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .slate-popover {
+    opacity: 0;
+    transition: opacity 0.12s ease, display 0.12s ease, overlay 0.12s ease;
+    transition-behavior: allow-discrete;
+  }
+
+  .slate-popover:popover-open {
+    opacity: 1;
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+
+/* Native <input type="range"> styled per Modern Web Guidance (custom fill + fallback + focus ring) */
+.slate-slider {
+  --slider-track-size: 4px;
+  --slider-thumb-size: 14px;
+  --slider-track-radius: 999px;
+  --slider-thumb-radius: 50%;
+  --slider-track-color: rgba(255, 255, 255, 0.24);
+  --slider-fill-color: #f4f4f5;
+  --slider-thumb-color: #ffffff;
+  --slider-direction: to right;
+  --attr-min: 60;
+  --attr-max: 96;
+  --control-value: 84;
+  --slider-progress: calc(
+    progress(var(--control-value), var(--attr-min), var(--attr-max)) * 100%
+  );
+
+  appearance: none;
+  -webkit-appearance: none;
+  inline-size: 100%;
+  block-size: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+@supports not (opacity: progress(1, 0, 100)) {
+  .slate-slider {
+    --slider-progress: calc(
+      (var(--control-value) - var(--attr-min)) /
+        (var(--attr-max) - var(--attr-min)) * 100%
+    );
+  }
+}
+
+.slate-slider::-webkit-slider-runnable-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: linear-gradient(
+    var(--slider-direction),
+    var(--slider-fill-color) var(--slider-progress),
+    var(--slider-track-color) var(--slider-progress)
+  );
+}
+
+.slate-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  margin-block-start: calc(
+    (var(--slider-track-size) - var(--slider-thumb-size)) / 2
+  );
+  border: 1.5px solid rgba(7, 8, 10, 0.9);
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+.slate-slider::-moz-range-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-track-color);
+}
+
+.slate-slider::-moz-range-progress {
+  block-size: var(--slider-track-size);
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-fill-color);
+}
+
+.slate-slider::-moz-range-thumb {
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  border: 1.5px solid rgba(7, 8, 10, 0.9);
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+.slate-slider:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.8);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Native accessible switch control (<input type="checkbox" switch role="switch">) */
+.slate-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 32px;
+  height: 18px;
+  margin: 0;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.slate-switch::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: #d4d4d8;
+  transform: translateX(0);
+}
+
+.slate-switch:checked {
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+.slate-switch:checked::after {
+  background: #090a0d;
+  transform: translateX(14px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .slate-switch,
+  .slate-switch::after {
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  }
+}
+
+.slate-switch:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.85);
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .slate-switch {
+    border-color: ButtonText;
+  }
+  .slate-switch::after {
+    background: ButtonText;
+  }
+}

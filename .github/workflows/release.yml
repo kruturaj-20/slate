@@ -1,0 +1,146 @@
+name: Release Slate
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+jobs:
+  publish-tauri:
+    name: Build ${{ matrix.label }}
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Windows x64 (.exe / .msi / portable)
+            platform: windows-latest
+            rust_target: x86_64-pc-windows-msvc
+            args: "--bundles nsis,msi"
+            run_tests: true
+          - label: macOS Apple Silicon (.dmg)
+            platform: macos-latest
+            rust_target: aarch64-apple-darwin
+            args: "--target aarch64-apple-darwin --bundles dmg"
+            run_tests: true
+          - label: macOS Intel (.dmg)
+            platform: macos-latest
+            rust_target: x86_64-apple-darwin
+            args: "--target x86_64-apple-darwin --bundles dmg"
+            run_tests: false
+          - label: Linux x64 (.AppImage / .deb)
+            platform: ubuntu-22.04
+            rust_target: x86_64-unknown-linux-gnu
+            args: "--bundles appimage,deb"
+            run_tests: true
+
+    runs-on: ${{ matrix.platform }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_target }}
+
+      - name: Cache Rust build artifacts
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+          key: release-${{ matrix.rust_target }}
+
+      - name: Install Linux native libraries
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libappindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            libxdo-dev \
+            libssl-dev \
+            xdg-utils \
+            pkg-config \
+            libclang-dev \
+            libxcb1-dev \
+            libxcb-randr0-dev \
+            libxrandr-dev \
+            libdbus-1-dev \
+            libpipewire-0.3-dev \
+            libwayland-dev \
+            libegl-dev \
+            libgbm-dev \
+            libdrm-dev
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run Rust unit tests before bundling
+        if: matrix.run_tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml --lib
+
+      - name: Build and attach release installers
+        id: build_tauri
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Avoids linuxdeploy `strip` failures on newer ELF `.relr.dyn` sections when bundling AppImage
+          NO_STRIP: "true"
+        with:
+          tagName: v__VERSION__
+          releaseName: "Slate v__VERSION__"
+          releaseBody: |
+            ## Slate v__VERSION__
+
+            Minimalist, **100% offline** desktop screenshot studio (0 bytes uploaded, zero cloud accounts, zero Desktop PNG clutter).
+
+            ### Downloads
+            - **Windows 11 (x64)**: `.exe` (NSIS installer), `.msi`, or standalone zero-install `Slate-__VERSION__-windows-x64-portable.exe`
+            - **macOS (Apple Silicon & Intel)**: `.dmg` (`aarch64` / `x64`)
+            - **Linux (x64)**: `.AppImage` or `.deb`
+
+            See `SECURITY.md` for our offline privacy guarantee.
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}
+
+      - name: Attach standalone Windows portable binary
+        if: matrix.platform == 'windows-latest'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APP_VERSION: ${{ steps.build_tauri.outputs.appVersion }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          if ([string]::IsNullOrWhiteSpace($env:APP_VERSION)) {
+            $env:APP_VERSION = (Get-Content -Raw "src-tauri/tauri.conf.json" | ConvertFrom-Json).version
+          }
+          $candidates = @(
+            "src-tauri/target/release/slate.exe",
+            "src-tauri/target/${{ matrix.rust_target }}/release/slate.exe"
+          )
+          $sourceExe = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $sourceExe) {
+            throw "Could not find compiled Windows release binary in: $($candidates -join ', ')"
+          }
+          $portableName = "Slate-$($env:APP_VERSION)-windows-x64-portable.exe"
+          $portablePath = Join-Path $env:RUNNER_TEMP $portableName
+          Copy-Item -Path $sourceExe -Destination $portablePath -Force
+          Write-Host "Uploading standalone portable binary: $portableName ($((Get-Item $portablePath).Length) bytes)"
+          gh release upload "v$($env:APP_VERSION)" $portablePath --clobber
