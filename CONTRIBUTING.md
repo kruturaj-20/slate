@@ -26,11 +26,11 @@ Thank you for your interest in contributing to **Slate**. Slate is intentionally
 
 - **Windows 10/11:** Visual Studio Build Tools (`Desktop development with C++`) and Microsoft Edge WebView2 Runtime (pre-installed on Windows 11).
 - **macOS:** Xcode Command Line Tools (`xcode-select --install`).
-- **Linux (Ubuntu 22.04+ / Debian):**
+- **Linux (Ubuntu 24.04+ / Debian with PipeWire ≥ 0.3.65):**
   ```bash
   sudo apt-get update
   sudo apt-get install -y \
-    libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf \
+    libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf \
     libxdo-dev libssl-dev xdg-utils pkg-config libclang-dev \
     libxcb1-dev libxcb-randr0-dev libxrandr-dev libdbus-1-dev \
     libpipewire-0.3-dev libwayland-dev libegl-dev libgbm-dev libdrm-dev
@@ -77,7 +77,7 @@ pnpm tauri build --no-bundle
 
 | Path | Responsibility |
 | ---- | -------------- |
-| `src/components/ShelfApp.tsx` | Curved smoked-black shelf (Top/Bottom Edge), 6 Temp thumbnails, `[ Crop \| Window \| Full ]` tab |
+| `src/components/ShelfApp.tsx` | Curved smoked-black shelf (Top/Bottom Edge), scrollable / `All (N)` Temp thumbnails, bulk organize, `[ Crop \| Window \| Full ]` tab |
 | `src/components/OverlayApp.tsx` | Frozen multi-monitor capture overlay, adjustable crop box, movable inline markup toolbar |
 | `src/components/NoteCard.tsx` | Compact `336px` vertical Note Card (hover preview actions, single note box, Folder/Tag/Share) |
 | `src/components/FoldersPanel.tsx` | Local SQLite folder browser with FTS5 search + date/folder/tag filters + PDF/Disk export |
