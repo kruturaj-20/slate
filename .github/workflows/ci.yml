@@ -68,7 +68,8 @@ jobs:
             libwayland-dev \
             libegl-dev \
             libgbm-dev \
-            libdrm-dev
+            libdrm-dev \
+            tesseract-ocr
 
       - name: Install frontend dependencies
         run: pnpm install --frozen-lockfile
